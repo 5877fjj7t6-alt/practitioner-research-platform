@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Registry — Practitioner Research Network</title>
+  <meta name="description" content="A public registry of practitioner research projects: what practitioners are studying, where each project stands in the seven-stage cycle, and what has been found and published.">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body data-page="projects">
+  <div id="site-header"></div>
+
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="kicker">The Network at Work</span>
+      <h1>Project Registry</h1>
+      <p>Every project registered with the network, tracked from first question to published result. Browse what colleagues are studying, where each project stands in the cycle, and what has come of the work.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="registry-controls">
+        <input type="text" id="reg-search" placeholder="Search projects by title, setting, or topic...">
+        <select id="reg-status">
+          <option value="">All statuses</option>
+          <option value="active">Active</option>
+          <option value="completed">Completed</option>
+          <option value="published">Published</option>
+        </select>
+      </div>
+      <div id="registry-list"></div>
+      <div class="card flat" style="margin-top:2rem">
+        <h3>Add your project to the registry</h3>
+        <p class="muted">Running a practitioner research project? Register it with the network so colleagues can learn from your question, your process, and eventually your results. <a href="community.html">Contact us</a> with your project title, setting, current stage, and a short summary.</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+  <script src="js/site.js"></script>
+  <script src="data/registry.js"></script>
+  <script>
+    (function () {
+      var $list = document.getElementById("registry-list");
+      var $search = document.getElementById("reg-search");
+      var $status = document.getElementById("reg-status");
+
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function render() {
+        var q = $search.value.trim().toLowerCase();
+        var st = $status.value;
+        var items = REGISTRY.filter(function (p) {
+          if (st && p.status !== st) return false;
+          if (!q) return true;
+          var hay = (p.title + " " + p.setting + " " + p.summary + " " + p.lead).toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        if (!items.length) {
+          $list.innerHTML = '<p class="muted">No projects match that search.</p>';
+          return;
+        }
+
+        $list.innerHTML = items.map(function (p) {
+          var results = (p.results && p.results.length)
+            ? "<strong class='small'>Key results</strong><ul class='pub-list'>" +
+              p.results.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>"
+            : "";
+          var pubs = (p.publications && p.publications.length)
+            ? "<strong class='small'>Publications</strong><ul class='pub-list'>" +
+              p.publications.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>"
+            : "";
+          return '<div class="card project-entry">' +
+            "<h3>" + esc(p.title) + (p.example ? ' <span class="status completed">Example</span>' : "") + "</h3>" +
+            '<div class="meta">' +
+            '<span class="status ' + esc(p.status) + '">' + esc(p.status) + "</span>" +
+            "<span>" + esc(p.setting) + "</span>" +
+            "<span>Lead: " + esc(p.lead) + "</span>" +
+            "<span>Started " + esc(p.started) + "</span>" +
+            "<span>Stage: " + esc(p.stage) + "</span>" +
+            "</div>" +
+            "<p>" + esc(p.summary) + "</p>" +
+            results + pubs +
+            "</div>";
+        }).join("");
+      }
+
+      $search.addEventListener("input", render);
+      $status.addEventListener("change", render);
+      render();
+    })();
+  </script>
+</body>
+</html>
